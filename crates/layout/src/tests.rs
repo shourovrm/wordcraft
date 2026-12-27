@@ -1378,6 +1378,25 @@ fn reading_layout_fits_a_wide_inline_diagram() {
     assert_eq!(doc, original);
 }
 
+/// On a phone's narrow window a picture shows whole, while a table keeps its width.
+#[test]
+fn web_layout_fits_inline_pictures_but_not_tables() {
+    crate::test_fonts();
+    let mut doc = Document::new();
+    let at = Pos::body(0, 0);
+    doc.insert_object(&at, picture(420.0, 210.0, Default::default()), &Default::default()).unwrap();
+    let mut table = Table::new(1, 4, 468.0);
+    table.props.width = Some(468.0);
+    doc.insert_block(StoryRef::Body, &Path::top(1), Block::Table(table)).unwrap();
+    let opts = LayoutOptions { view: ViewMode::Web, web_width: 300.0, ..Default::default() };
+    let web = layout(&doc, &mut LayoutCache::new(), &opts);
+    let page = &web.pages[0];
+    let fitted = web.object(&at, 0).unwrap().rect;
+    assert!((fitted.w - page.body.w).abs() < 0.5 && (fitted.w / fitted.h - 2.0).abs() < 0.01, "picture {fitted:?}");
+    let right = page.items.iter().filter_map(|i| if let Placed::Cell { rect, .. } = i { Some(rect.right()) } else { None }).fold(0.0, f32::max);
+    assert!(right > page.w, "the table runs past the window: {right}");
+}
+
 /// The same-width Print and Read layouts must not reuse one another's sized inline objects.
 #[test]
 fn reading_layout_refits_inline_pictures_when_switching_views() {

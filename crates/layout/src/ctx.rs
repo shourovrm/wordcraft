@@ -583,10 +583,10 @@ impl Ctx<'_> {
         }
     }
 
-    /// Text boxes and reading columns fit oversized inline drawings to their available width.
-    /// Keep the same choice in the paragraph cache key and layout environment.
+    /// Text boxes, reading columns and Web Layout fit oversized inline drawings to their available
+    /// width. Keep the same choice in the paragraph cache key and layout environment.
     fn fit_inline_objects(&self) -> bool {
-        self.boxes.inside() || self.opts.view == ViewMode::Read
+        self.boxes.inside() || matches!(self.opts.view, ViewMode::Read | ViewMode::Web)
     }
 }
 

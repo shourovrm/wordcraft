@@ -424,7 +424,8 @@ pub struct ParaEnv<'a> {
     pub read_line_spacing: Option<f32>,
     /// The section's document grid (`Grid::default()`: none).
     pub grid: Grid,
-    /// Shrink inline drawings wider than the line to fit it in text boxes or reading columns.
+    /// Shrink inline drawings wider than the line to fit it in text boxes, reading columns or
+    /// Web Layout.
     /// Elsewhere such a drawing keeps its size and the page edge clips it.
     pub fit_objects: bool,
     /// Heights of the paragraph's inline text boxes that resize to fit their text, by object
