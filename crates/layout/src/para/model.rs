@@ -428,6 +428,9 @@ pub struct ParaEnv<'a> {
     /// Web Layout.
     /// Elsewhere such a drawing keeps its size and the page edge clips it.
     pub fit_objects: bool,
+    /// Web Layout: the line ends at the window, so a right or centre tab stop past it is pulled
+    /// in as in current Word, whatever the document's compatibility mode.
+    pub web_layout: bool,
     /// Heights of the paragraph's inline text boxes that resize to fit their text, by object
     /// index: they take these instead of their saved heights.
     pub fitted: &'a [(usize, f32)],

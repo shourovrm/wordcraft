@@ -1420,6 +1420,59 @@ fn reading_layout_refits_inline_pictures_when_switching_views() {
     assert_eq!(printed_again, print_rect);
 }
 
+/// A table of contents line: a right tab with a dot leader at the paper's text width, in a document
+/// with no compatibility mode.
+fn far_right_tab_document() -> Document {
+    use wordcraft_doc::props::{TabAlign, TabLeader, TabStop};
+    let mut doc = Document::from_text("Chapter\t1");
+    doc.settings.compat_mode = None;
+    let tab = TabStop { pos: 468.0, align: TabAlign::Right, leader: TabLeader::Dot };
+    doc.para_mut(StoryRef::Body, &Path::top(0)).unwrap().props.tabs = Some(vec![tab]);
+    doc
+}
+
+/// Where the text of [`far_right_tab_document`] ends, past the left edge of the page body.
+fn tab_line_end(l: &DocLayout) -> f32 {
+    l.caret(&Pos::body(0, "Chapter\t1".len())).unwrap().x - l.pages[0].body.x
+}
+
+#[test]
+fn web_layout_ends_a_far_right_tab_inside_the_window() {
+    crate::test_fonts();
+    let doc = far_right_tab_document();
+    let opts = LayoutOptions { view: ViewMode::Web, web_width: 360.0, ..Default::default() };
+    let web = layout(&doc, &mut LayoutCache::new(), &opts);
+    let (end, width) = (tab_line_end(&web), web.pages[0].body.w);
+    assert!(end <= width + 0.5, "the page number ends at {end}, past the window {width}");
+    let print = lay(&doc);
+    assert!((tab_line_end(&print) - 468.0).abs() < 0.5, "Print keeps the authored stop: {}", tab_line_end(&print));
+}
+
+/// Print, Reading and Web lines of the same width must not reuse one another's tab stops.
+#[test]
+fn web_layout_moves_a_far_right_tab_again_when_switching_views() {
+    crate::test_fonts();
+    let mut doc = far_right_tab_document();
+    doc.last_section.page_w = 300.0;
+    doc.last_section.margin_left = 18.0;
+    doc.last_section.margin_right = 18.0;
+    let mut cache = LayoutCache::new();
+    let print = layout(&doc, &mut cache, &Default::default());
+    // Reading view fits objects as Web does but keeps the authored stop.
+    let read_opts = LayoutOptions { view: ViewMode::Read, web_width: 300.0, read_height: 600.0, ..Default::default() };
+    let read = layout(&doc, &mut cache, &read_opts);
+    let opts = LayoutOptions { view: ViewMode::Web, web_width: 300.0, ..Default::default() };
+    let web = layout(&doc, &mut cache, &opts);
+    let width = web.pages[0].body.w;
+    assert_eq!(width, read.pages[0].body.w);
+    assert!(tab_line_end(&read) > width, "Reading runs past the column");
+    assert_eq!(width, print.pages[0].body.w);
+    assert!(tab_line_end(&print) > width, "Print runs past the margin");
+    assert!(tab_line_end(&web) <= width + 0.5, "Web ends inside the window");
+    let printed_again = layout(&doc, &mut cache, &Default::default());
+    assert_eq!(tab_line_end(&printed_again), tab_line_end(&print));
+}
+
 #[test]
 fn reading_layout_fits_a_wide_table_to_the_column() {
     crate::test_fonts();

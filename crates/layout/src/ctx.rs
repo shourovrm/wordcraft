@@ -290,6 +290,7 @@ impl Ctx<'_> {
             read_line_spacing: None,
             grid: para::Grid::default(),
             fit_objects: false,
+            web_layout: false,
             fitted: &[],
             joined: false,
         };
@@ -533,6 +534,7 @@ impl Ctx<'_> {
             read_spacing: if self.opts.view == ViewMode::Read { self.opts.read_line_spacing.map(f32::to_bits) } else { None },
             grid: self.grid.key(),
             fit: self.fit_inline_objects(),
+            web_layout: self.opts.view == ViewMode::Web,
             fitted: if fitted.is_empty() { 0 } else { hash_of(&format!("{fitted:?}")) },
             hide_deleted: self.hide_deleted,
             section_end: p.section.is_some(),
@@ -578,6 +580,7 @@ impl Ctx<'_> {
             read_line_spacing: if self.opts.view == ViewMode::Read { self.opts.read_line_spacing } else { None },
             grid: self.grid,
             fit_objects: self.fit_inline_objects(),
+            web_layout: self.opts.view == ViewMode::Web,
             fitted,
             joined,
         }

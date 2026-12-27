@@ -246,7 +246,7 @@ impl<'e> Breaker<'e> {
             hanging_at: if rp.indent_first < 0.0 { Some(rp.indent_left) } else { None },
             tab_origin: if settings.odf.is_some_and(|o| o.tabs_from_indent) { rp.indent_left } else { 0.0 },
             shrink_spaces: rp.align == Align::Justify && settings.effective_compat_mode() >= wordcraft_doc::COMPAT_MODE_CURRENT,
-            clamp_far_tabs: settings.effective_compat_mode() >= wordcraft_doc::COMPAT_MODE_CURRENT,
+            clamp_far_tabs: env.web_layout || settings.effective_compat_mode() >= wordcraft_doc::COMPAT_MODE_CURRENT,
             layout_2013: settings.effective_compat_mode() >= wordcraft_doc::COMPAT_MODE_CURRENT,
             tight_indent: settings.do_not_suppress_indentation
                 && settings.effective_compat_mode() < wordcraft_doc::COMPAT_MODE_CURRENT
