@@ -171,19 +171,31 @@ fn has_inline_content(doc: &Document, opts: &LayoutOptions, p: &Paragraph) -> bo
         .any(|(k, o)| !left_out(k) && (matches!(o, InlineObject::NoteRef { .. }) || (o.frame().is_some() && !o.is_floating()) || shown_field(o)))
 }
 
+/// The space on each side of the text in the continuous views, points.
+const REFLOW_SIDE_MARGIN: f32 = 18.0;
+
+fn reflow_page_width(opts: &LayoutOptions) -> f32 {
+    if opts.web_width.is_finite() { opts.web_width.clamp(144.0, 20_000.0) } else { 300.0 }
+}
+
+/// How wide the continuous views' one column of text is.
+pub(crate) fn reflow_text_width(opts: &LayoutOptions) -> f32 {
+    reflow_page_width(opts) - 2.0 * REFLOW_SIDE_MARGIN
+}
+
 /// The page the continuous views lay out on: the first section's, as wide as the window (and as
 /// high in the reading view), with small margins and one column.
 fn reflow_sect(first: &SectionProps, opts: &LayoutOptions) -> SectionProps {
     let mut s = first.clone();
-    s.page_w = if opts.web_width.is_finite() { opts.web_width.clamp(144.0, 20_000.0) } else { 300.0 };
+    s.page_w = reflow_page_width(opts);
     if opts.view == ViewMode::Read {
         s.page_h = if opts.read_height.is_finite() { opts.read_height.clamp(144.0, 20_000.0) } else { 500.0 };
         s.margin_bottom = 18.0;
         s.page_borders = None;
         s.line_numbers = None;
     }
-    s.margin_left = 18.0;
-    s.margin_right = 18.0;
+    s.margin_left = REFLOW_SIDE_MARGIN;
+    s.margin_right = REFLOW_SIDE_MARGIN;
     s.margin_top = 18.0;
     s.gutter = 0.0;
     s.columns = Default::default();

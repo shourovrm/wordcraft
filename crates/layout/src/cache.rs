@@ -23,6 +23,8 @@ pub(crate) struct Key {
     pub(crate) read_spacing: Option<u32>,
     pub(crate) grid: (u32, u32, u32, bool),
     pub(crate) fit: bool,
+    /// Charts keep their size ([`para::ParaEnv::whole_charts`](crate::para::ParaEnv)).
+    pub(crate) whole_charts: bool,
     /// Web Layout pulls in far tab stops ([`para::ParaEnv::web_layout`](crate::para::ParaEnv)).
     pub(crate) web_layout: bool,
     /// Heights of the paragraph's inline boxes that resize to fit their text.

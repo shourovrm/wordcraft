@@ -419,7 +419,9 @@ impl<'a> Shaped<'a> {
             // so a rounding error in the stored points cannot cost a whole twip.
             let h = if env.doc.settings.odf.is_some() { h } else { (((h as f64 * 12_700.0).round() / 635.0).floor() / 20.0) as f32 };
             let (w, h) = (w.clamp(1.0, 4000.0), h.clamp(1.0, 4000.0));
-            let s = if env.fit_objects && w > maxw { maxw / w } else { 1.0 };
+            let whole =
+                env.whole_charts && matches!(o, InlineObject::Graphic { graphic, .. } if graphic.kind == wordcraft_doc::graphic::GraphicKind::Chart);
+            let s = if env.fit_objects && !whole && w > maxw { maxw / w } else { 1.0 };
             // The line makes room for effects (shadows) around the picture too, and
             // for a rotated one's bounds, as Word does.
             let [el, et, er, eb] = float.effect_extent();

@@ -1397,6 +1397,31 @@ fn web_layout_fits_inline_pictures_but_not_tables() {
     assert!(right > page.w, "the table runs past the window: {right}");
 }
 
+/// On a phone's narrow window a chart keeps its size and runs past the side, but not out of a text
+/// line in a table cell.
+#[test]
+fn web_layout_keeps_a_wide_chart_whole_except_in_a_table_cell() {
+    crate::test_fonts();
+    let chart = || InlineObject::Graphic { w: 432.0, h: 252.0, alt: String::new(), float: Default::default(), graphic: Arc::new(Default::default()) };
+    let mut doc = Document::new();
+    let on_page = Pos::body(0, 0);
+    doc.insert_object(&on_page, chart(), &Default::default()).unwrap();
+    let mut table = Table::new(1, 2, 260.0);
+    table.props.fixed = true;
+    doc.insert_block(StoryRef::Body, &Path::top(1), Block::Table(table)).unwrap();
+    let in_cell = Pos::new(StoryRef::Body, Path(vec![1, 0, 0, 0]), 0);
+    doc.insert_object(&in_cell, chart(), &Default::default()).unwrap();
+    let mut cache = LayoutCache::new();
+    let mut web = |web_width| layout(&doc, &mut cache, &LayoutOptions { view: ViewMode::Web, web_width, ..Default::default() });
+
+    let narrow = web(300.0);
+    let whole = narrow.object(&on_page, 0).unwrap().rect;
+    assert!((whole.w - 432.0).abs() < 0.5 && (whole.h - 252.0).abs() < 0.5, "{whole:?}");
+    assert!(whole.x >= 0.0 && whole.right() > narrow.pages[0].w, "{whole:?}");
+    assert!(narrow.object(&in_cell, 0).unwrap().rect.w < 131.0);
+    assert!((web(800.0).object(&on_page, 0).unwrap().rect.w - 432.0).abs() < 0.5);
+}
+
 /// The same-width Print and Read layouts must not reuse one another's sized inline objects.
 #[test]
 fn reading_layout_refits_inline_pictures_when_switching_views() {

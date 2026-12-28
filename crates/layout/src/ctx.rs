@@ -290,6 +290,7 @@ impl Ctx<'_> {
             read_line_spacing: None,
             grid: para::Grid::default(),
             fit_objects: false,
+            whole_charts: false,
             web_layout: false,
             fitted: &[],
             joined: false,
@@ -534,6 +535,7 @@ impl Ctx<'_> {
             read_spacing: if self.opts.view == ViewMode::Read { self.opts.read_line_spacing.map(f32::to_bits) } else { None },
             grid: self.grid.key(),
             fit: self.fit_inline_objects(),
+            whole_charts: self.keeps_charts_whole(width),
             web_layout: self.opts.view == ViewMode::Web,
             fitted: if fitted.is_empty() { 0 } else { hash_of(&format!("{fitted:?}")) },
             hide_deleted: self.hide_deleted,
@@ -580,6 +582,7 @@ impl Ctx<'_> {
             read_line_spacing: if self.opts.view == ViewMode::Read { self.opts.read_line_spacing } else { None },
             grid: self.grid,
             fit_objects: self.fit_inline_objects(),
+            whole_charts: self.keeps_charts_whole(width),
             web_layout: self.opts.view == ViewMode::Web,
             fitted,
             joined,
@@ -590,6 +593,12 @@ impl Ctx<'_> {
     /// width. Keep the same choice in the paragraph cache key and layout environment.
     fn fit_inline_objects(&self) -> bool {
         self.boxes.inside() || matches!(self.opts.view, ViewMode::Read | ViewMode::Web)
+    }
+
+    /// Whether lines `width` wide are Web Layout's own, not a table cell's or a text box's, which
+    /// a chart must not run out of.
+    fn keeps_charts_whole(&self, width: f32) -> bool {
+        self.opts.view == ViewMode::Web && !self.boxes.inside() && (width - crate::pass::reflow_text_width(self.opts)).abs() < 0.01
     }
 }
 

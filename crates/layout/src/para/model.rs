@@ -428,6 +428,9 @@ pub struct ParaEnv<'a> {
     /// Web Layout.
     /// Elsewhere such a drawing keeps its size and the page edge clips it.
     pub fit_objects: bool,
+    /// Web Layout: a chart on the page's own lines keeps its size even so, since its labels would
+    /// shrink with it. The window scrolls to the rest of it, as to a wide table's.
+    pub whole_charts: bool,
     /// Web Layout: the line ends at the window, so a right or centre tab stop past it is pulled
     /// in as in current Word, whatever the document's compatibility mode.
     pub web_layout: bool,
